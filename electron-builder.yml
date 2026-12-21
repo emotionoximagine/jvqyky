@@ -1,0 +1,47 @@
+appId: io.github.cyenite.openterm5
+productName: OpenTerm
+copyright: Copyright © The OpenTerm contributors
+icon: build/icon.png
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - dist-electron/**
+  - build/icon.png
+  - package.json
+publish:
+  provider: github
+  owner: cyenite
+  repo: OpenTerm
+protocols:
+  - name: OpenTerm
+    schemes: [openterm5]
+linux:
+  icon: build/icons
+  # The window keeps the storage name as its class (electron/storage-identity.ts), so the launcher
+  # entry names the same class. Otherwise the dock shows a second, generic icon for the open window.
+  desktop:
+    entry:
+      StartupWMClass: OpenTerm5
+  target: [AppImage, deb]
+  category: Office
+  maintainer: The OpenTerm contributors
+mac:
+  # Squirrel.Mac updates from the zip, not the dmg.
+  target: [dmg, zip]
+  category: public.app-category.finance
+  # Without a Developer ID, electron-builder leaves the app unsigned (it never falls back to ad-hoc),
+  # and packaging breaks Electron's own signature, so macOS on Apple Silicon calls the download
+  # damaged. Ad-hoc signing gives a valid signature; Gatekeeper then asks once instead. Hardened
+  # runtime is off because, with ad-hoc signing, its library validation rejects Electron's
+  # frameworks, and it only matters for notarization. Replace both once a Developer ID exists.
+  identity: '-'
+  hardenedRuntime: false
+win:
+  target: [nsis]
+nsis:
+  # The default name has spaces ("OpenTerm Setup 2.0.0.exe"). The release job uploads files as
+  # they are, GitHub turns the spaces into dots, and latest.yml then names an installer that is not
+  # there, so Windows copies find the update and cannot download it. Hyphens survive the upload.
+  artifactName: ${productName}-Setup-${version}.${ext}
